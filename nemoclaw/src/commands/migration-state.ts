@@ -156,6 +156,12 @@ function collectSymlinkPaths(rootPath: string): string[] {
   const symlinks: string[] = [];
 
   function walk(currentPath: string, relativePath: string): void {
+    // ⚡ Bolt: Use `withFileTypes: true` to avoid calling lstatSync for every file.
+    // This reduces the number of fs calls in deeply nested directories from O(N) lstat calls
+    // to O(D) readdir calls where D is the number of directories, significantly improving performance.
+
+    // We only need an lstatSync call for the root of the current walk frame.
+    // Subsequent deep traversals will use the entry information from readdirSync.
     const stat = lstatSync(currentPath);
     if (stat.isSymbolicLink()) {
       symlinks.push(relativePath || ".");
@@ -164,10 +170,19 @@ function collectSymlinkPaths(rootPath: string): string[] {
     if (!stat.isDirectory()) {
       return;
     }
-    for (const entry of readdirSync(currentPath)) {
-      const nextPath = path.join(currentPath, entry);
-      const nextRelative = relativePath ? path.join(relativePath, entry) : entry;
-      walk(nextPath, nextRelative);
+
+    const entries = readdirSync(currentPath, { withFileTypes: true });
+    for (const entry of entries) {
+      const nextRelative = relativePath ? path.join(relativePath, entry.name) : entry.name;
+
+      if (entry.isSymbolicLink()) {
+        symlinks.push(nextRelative);
+      } else if (entry.isDirectory()) {
+        // Since we know it's a directory, we can skip lstatSync for it in the recursive step
+        // by passing it directly to readdirSync logic, but to keep the interface simple we recurse.
+        // We will just do one lstatSync per directory which is much better than per file.
+        walk(path.join(currentPath, entry.name), nextRelative);
+      }
     }
   }
 
