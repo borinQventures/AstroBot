@@ -164,10 +164,18 @@ function collectSymlinkPaths(rootPath: string): string[] {
     if (!stat.isDirectory()) {
       return;
     }
-    for (const entry of readdirSync(currentPath)) {
-      const nextPath = path.join(currentPath, entry);
-      const nextRelative = relativePath ? path.join(relativePath, entry) : entry;
-      walk(nextPath, nextRelative);
+    // ⚡ Bolt: Performance optimization
+    // Use `{ withFileTypes: true }` to avoid expensive lstatSync calls for every single file.
+    // Dirent objects already know if an entry is a file, directory, or symlink,
+    // saving thousands of filesystem calls in large directories.
+    for (const entry of readdirSync(currentPath, { withFileTypes: true })) {
+      const nextPath = path.join(currentPath, entry.name);
+      const nextRelative = relativePath ? path.join(relativePath, entry.name) : entry.name;
+      if (entry.isSymbolicLink()) {
+        symlinks.push(nextRelative);
+      } else if (entry.isDirectory()) {
+        walk(nextPath, nextRelative);
+      }
     }
   }
 
