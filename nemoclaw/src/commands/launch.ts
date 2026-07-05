@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 // SPDX-License-Identifier: Apache-2.0
 
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import type { PluginLogger, NemoClawConfig } from "../index.js";
 import { resolveBlueprint } from "../blueprint/resolve.js";
 import { verifyBlueprintDigest, checkCompatibility } from "../blueprint/verify.js";
@@ -127,7 +127,7 @@ export async function cliLaunch(opts: LaunchOptions): Promise<void> {
 
 function getOpenshellVersion(): string {
   try {
-    return execSync("openshell --version", { encoding: "utf-8" }).trim();
+    return execFileSync("openshell", ["--version"], { encoding: "utf-8" }).trim();
   } catch {
     return "0.0.0";
   }
@@ -135,7 +135,7 @@ function getOpenshellVersion(): string {
 
 function getOpenclawVersion(): string {
   try {
-    return execSync("openclaw --version", { encoding: "utf-8" }).trim();
+    return execFileSync("openclaw", ["--version"], { encoding: "utf-8" }).trim();
   } catch {
     return "0.0.0";
   }

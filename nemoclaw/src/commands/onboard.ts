@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 // SPDX-License-Identifier: Apache-2.0
 
-import { execFileSync, execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import type { PluginLogger, NemoClawConfig } from "../index.js";
 import {
   loadOnboardConfig,
@@ -115,14 +115,14 @@ function defaultCredentialForEndpoint(endpointType: EndpointType): string {
 }
 
 function detectOllama(): { installed: boolean; running: boolean } {
-  const installed = testCommand("command -v ollama >/dev/null 2>&1");
-  const running = testCommand("curl -sf http://localhost:11434/api/tags >/dev/null 2>&1");
+  const installed = testCommand("ollama", ["-v"]);
+  const running = testCommand("curl", ["-sf", "http://localhost:11434/api/tags"]);
   return { installed, running };
 }
 
-function testCommand(command: string): boolean {
+function testCommand(command: string, args: string[]): boolean {
   try {
-    execSync(command, { encoding: "utf-8", stdio: "ignore", shell: "/bin/bash" });
+    execFileSync(command, args, { encoding: "utf-8", stdio: "ignore" });
     return true;
   } catch {
     return false;
