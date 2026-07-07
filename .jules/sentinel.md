@@ -1,0 +1,4 @@
+## 2024-07-07 - Fix Prototype Pollution in deep object path handlers
+**Vulnerability:** Deep object assignment and retrieval paths (`setConfigValue` and `get` using `path.match(/[^.[\]]+/g)`) allowed traversal and modification of object prototypes (e.g. `__proto__`, `constructor`, `prototype`).
+**Learning:** Functions that parse string paths to set or get deeply nested properties in JavaScript objects are vulnerable to prototype pollution if they don't explicitly filter out unsafe keys, leading to unexpected behavior across the application.
+**Prevention:** Always validate or filter out `__proto__`, `constructor`, and `prototype` in functions traversing objects using unvalidated string paths, or use `Object.create(null)` to create objects without a prototype if possible.
