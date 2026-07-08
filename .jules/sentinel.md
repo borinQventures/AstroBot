@@ -1,0 +1,4 @@
+## 2024-07-08 - Prevent Prototype Pollution in Configuration Path Resolution
+**Vulnerability:** A prototype pollution vulnerability existed in `setConfigValue` in `nemoclaw/src/commands/migration-state.ts`, where deep object assignment allowed users to overwrite Object prototype properties like `__proto__`, `constructor`, or `prototype` by passing these keys in the `configPath`.
+**Learning:** Parsing string paths for deep object assignment (e.g., using `.match()`) without filtering out unsafe keys allows malicious users to modify properties on the global `Object.prototype`, which could lead to arbitrary code execution, denial of service, or configuration bypass.
+**Prevention:** Always explicitly check for and reject unsafe path segments (like `__proto__`, `constructor`, and `prototype`) when iterating over property paths for deep assignment.
